@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: yuai-showcase
+      - uses: actions/checkout@v4
+        with:
+          repository: yuai-design/yuai
+          path: yuai
+      - uses: actions/checkout@v4
+        with:
+          repository: yuai-design/yuai-bridge
+          path: yuai-bridge
+      - uses: actions/checkout@v4
+        with:
+          repository: yuai-design/yuai-source-rust
+          path: yuai-source-rust
+      - uses: actions/checkout@v4
+        with:
+          repository: yuai-design/yuai-target-htmx
+          path: yuai-target-htmx
+      - uses: actions/checkout@v4
+        with:
+          repository: yuai-design/yuai-target-ratatui
+          path: yuai-target-ratatui
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Run multi-target showcase tests
+        run: cargo test --manifest-path yuai-showcase/Cargo.toml

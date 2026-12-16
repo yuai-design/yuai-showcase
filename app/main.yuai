@@ -1,0 +1,102 @@
+type Task {
+  id: ID
+  title: String
+  done: Bool
+}
+
+type Filter = All | Active | Done
+
+source Board {
+  query tasks() : List(Task)
+  stream pulse() : Map
+  command add(title: String) : Result(Task, String) invalidates [tasks]
+  command toggle(id: ID) : Result(Task, String) invalidates [tasks]
+}
+
+component TaskItem {
+  property id: ID = ""
+  property title: String = ""
+  property done: Bool = false
+  signal toggle = Board.toggle
+
+  render {
+    <Row>
+      <Button
+        disabled={toggle is Running}
+        onClick={toggle(id: id)}
+      >
+        {if toggle is Running {
+          "Saving..."
+        } else if done {
+          "[x] #{title}"
+        } else {
+          "[ ] #{title}"
+        }}
+      </Button>
+    </Row>
+  }
+}
+
+component Main {
+  signal draft = ""
+  signal filter: Filter = All
+  signal tasks => Board.tasks()
+  signal pulse => Board.pulse().window(4)
+  signal add = Board.add
+  signal compact => Target.form == "mobile" || Target.width < 640
+
+  style shell {
+    padding: 16px;
+    gap: 12px;
+    when target {
+      Target.scheme == "dark" => { color: #f5f2eb; }
+    }
+  }
+
+  render {
+    <Column::shell>
+      <Heading>
+        {when target {
+          Target.port == "tui" => "Yuai Board [TUI]"
+          _ => "Yuai Board (#{compact ? "Compact" : "Wide"})"
+        }}
+      </Heading>
+      <Row>
+        <Input bind={draft} placeholder="New task..." />
+        <Button
+          disabled={draft == "" || add is Running}
+          onClick={add(title: draft); draft = ""}
+        >
+          {if add is Running { "Adding..." } else { "Add" }}
+        </Button>
+      </Row>
+      <Row>
+        <Button onClick={filter = All}>"All"</Button>
+        <Button onClick={filter = Active}>"Active"</Button>
+        <Button onClick={filter = Done}>"Done"</Button>
+      </Row>
+      {when tasks {
+        Pending => <Text>"Loading tasks..."</Text>
+        Ready(items) => {
+          for item of items key item.id {
+            <TaskItem id={item.id} title={item.title} done={item.done} />
+          }
+        }
+        Failed(err) => <Text>"Board error: #{err}"</Text>
+      }}
+      {when pulse {
+        Pending => <Text>"Pulse: waiting"</Text>
+        Ready(events) => <Text>"Pulse events: #{events.len}"</Text>
+        Failed(err) => <Text>"Pulse error: #{err}"</Text>
+      }}
+    </Column>
+  }
+
+  test "board showcase renders and adds tasks" {
+    provide Board.tasks() [{ id: "1", title: "Ship Yuai", done: false }]
+    expect <Button>"[ ] Ship Yuai"</Button>
+    send input("Celebrate") <Input />
+    send click() <Button>"Add"</Button>
+    expect <Button>"Adding..."</Button>
+  }
+}
