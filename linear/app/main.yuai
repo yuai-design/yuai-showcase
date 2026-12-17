@@ -1,0 +1,519 @@
+type Project {
+  id: ID, name: String, key: String, icon: String, openCount: Int
+}
+
+type Issue {
+  id: ID, key: String, projectId: ID
+  title: String, description: String
+  status: String, priority: String, assignee: String
+  tags: List(String), commentCount: Int
+}
+
+type Comment {
+  id: ID, issueId: ID, author: String, body: String, createdAt: String
+}
+
+source Tracker {
+  query projects() : List(Project)
+  query issues(projectId: String, status: String, search: String, urgentOnly: Bool) : List(Issue)
+  query comments(issueId: ID) : List(Comment)
+  command createIssue(
+    projectId: ID, title: String, description: String,
+    priority: String, assignee: String, tags: String
+  ) : Result(Issue, String) invalidates [projects, issues]
+  command updateIssue(
+    id: ID, status: String, priority: String, assignee: String
+  ) : Result(Unit, String) invalidates [projects, issues]
+  command addTag(id: ID, tag: String) : Result(Unit, String) invalidates [issues]
+  command removeTag(id: ID, tag: String) : Result(Unit, String) invalidates [issues]
+  command addComment(issueId: ID, author: String, body: String) : Result(Comment, String) invalidates [issues, comments]
+}
+
+component Main {
+  signal activeProject = "all"
+  signal statusFilter = "all"
+  signal search = ""
+  signal urgentOnly = false
+  signal selectedId = "101"
+  signal creating = false
+
+  signal projects => Tracker.projects()
+  signal issues => Tracker.issues(
+    projectId: activeProject,
+    status: statusFilter,
+    search: search,
+    urgentOnly: urgentOnly
+  )
+
+  style shell {
+    padding: 16px;
+    gap: 14px;
+    background: #0d1117;
+    color: #e6edf3;
+    when target {
+      Target.scheme == "light" => { background: #f8fafc; color: #0f172a; }
+      Target.width < 900 => { padding: 12px; gap: 10px; }
+    }
+  }
+
+  style sidebar {
+    gap: 6px;
+    padding: 12px;
+    border-radius: 12px;
+    background: #161b22;
+    when target {
+      Target.scheme == "light" => { background: #ffffff; border: 1px solid #e2e8f0; }
+    }
+  }
+
+  style card {
+    padding: 12px;
+    gap: 6px;
+    border-radius: 10px;
+    background: #161b22;
+    border: 1px solid #30363d;
+    when target {
+      Target.scheme == "light" => { background: #ffffff; border: 1px solid #e2e8f0; }
+    }
+  }
+
+  render {
+    let isDesktop = Target.width >= 900
+    <Column::shell>
+      {when target {
+        Target.port == "ios" => <ios::NavigationStack title="Linear · Yuai">
+          <WorkspaceHeader
+            creating={creating}
+            onToggleCreate={creating = !creating}
+            onRefresh={issues.refresh()} />
+          <ProjectBar
+            projects={projects}
+            activeProject={activeProject}
+            onSelect={id => activeProject = id} />
+          <FilterBar
+            statusFilter={statusFilter}
+            search={search}
+            urgentOnly={urgentOnly}
+            onStatus={s => statusFilter = s}
+            onSearch={q => search = q}
+            onUrgent={u => urgentOnly = u} />
+          {if creating {
+            <NewIssueForm
+              defaultProject={activeProject == "all" ? "core" : activeProject}
+              onDone={creating = false} />
+          }}
+          <IssueList
+            issues={issues}
+            selectedId={selectedId}
+            onSelect={id => selectedId = id} />
+          <IssueDetailPanel issues={issues} selectedId={selectedId} />
+        </ios::NavigationStack>
+        Target.port == "android" => <Column>
+          {when target {
+            Target.pack == "material3" => <material3::TopAppBar>
+              <Slot name="title"><Heading>"Linear · Yuai"</Heading></Slot>
+              <Slot name="actions">
+                <Button data-ui="primary" onClick={creating = !creating}>
+                  {creating ? "Close" : "+ New"}
+                </Button>
+              </Slot>
+            </material3::TopAppBar>
+            _ => <WorkspaceHeader
+              creating={creating}
+              onToggleCreate={creating = !creating}
+              onRefresh={issues.refresh()} />
+          }}
+          <ScrollView>
+            <ProjectBar
+              projects={projects}
+              activeProject={activeProject}
+              onSelect={id => activeProject = id} />
+            <FilterBar
+              statusFilter={statusFilter}
+              search={search}
+              urgentOnly={urgentOnly}
+              onStatus={s => statusFilter = s}
+              onSearch={q => search = q}
+              onUrgent={u => urgentOnly = u} />
+            {if creating {
+              <NewIssueForm
+                defaultProject={activeProject == "all" ? "core" : activeProject}
+                onDone={creating = false} />
+            }}
+            <IssueList
+              issues={issues}
+              selectedId={selectedId}
+              onSelect={id => selectedId = id} />
+            <IssueDetailPanel issues={issues} selectedId={selectedId} />
+          </ScrollView>
+        </Column>
+        _ => <Column>
+          <WorkspaceHeader
+            creating={creating}
+            onToggleCreate={creating = !creating}
+            onRefresh={issues.refresh()} />
+          {if creating {
+            <NewIssueForm
+              defaultProject={activeProject == "all" ? "core" : activeProject}
+              onDone={creating = false} />
+          }}
+          {if isDesktop {
+            <Row data-ui="split">
+              <Column::sidebar data-ui="sidebar">
+                <Text>"PROJECTS"</Text>
+                <ProjectBar
+                  projects={projects}
+                  activeProject={activeProject}
+                  onSelect={id => activeProject = id} />
+              </Column>
+              <Column data-ui="list-pane">
+                <FilterBar
+                  statusFilter={statusFilter}
+                  search={search}
+                  urgentOnly={urgentOnly}
+                  onStatus={s => statusFilter = s}
+                  onSearch={q => search = q}
+                  onUrgent={u => urgentOnly = u} />
+                <IssueList
+                  issues={issues}
+                  selectedId={selectedId}
+                  onSelect={id => selectedId = id} />
+              </Column>
+              <Column::card data-ui="detail-pane">
+                <IssueDetailPanel issues={issues} selectedId={selectedId} />
+              </Column>
+            </Row>
+          } else {
+            <Column>
+              <ProjectBar
+                projects={projects}
+                activeProject={activeProject}
+                onSelect={id => activeProject = id} />
+              <FilterBar
+                statusFilter={statusFilter}
+                search={search}
+                urgentOnly={urgentOnly}
+                onStatus={s => statusFilter = s}
+                onSearch={q => search = q}
+                onUrgent={u => urgentOnly = u} />
+              <IssueList
+                issues={issues}
+                selectedId={selectedId}
+                onSelect={id => selectedId = id} />
+              <IssueDetailPanel issues={issues} selectedId={selectedId} />
+            </Column>
+          }}
+        </Column>
+      }}
+    </Column>
+  }
+
+  test "browse projects, create issue, and inspect details" {
+    provide Tracker.projects() [
+      { id: "core", name: "Core VM", key: "YUA", icon: "⚡", openCount: 2 }
+    ]
+    provide Tracker.issues(projectId: "all", status: "all", search: "", urgentOnly: false) [
+      {
+        id: "101", key: "YUA-101", projectId: "core",
+        title: "Lazy signal subscriptions",
+        description: "Only subscribe when an active branch reads the signal.",
+        status: "In Progress", priority: "Urgent", assignee: "Stephen",
+        tags: ["vm", "signals"], commentCount: 1
+      }
+    ]
+    provide Tracker.comments(issueId: "101") [
+      { id: "c1", issueId: "101", author: "Manil", body: "Verified Unsubscribe fires cleanly!", createdAt: "2m ago" }
+    ]
+    expect "YUA-101"
+    expect "Lazy signal subscriptions"
+    expect "Verified Unsubscribe fires cleanly!"
+  }
+}
+
+component WorkspaceHeader {
+  property creating: Bool
+  event toggleCreate()
+  event refresh()
+
+  render {
+    <Row data-ui="header">
+      <Heading>"Linear · Yuai"</Heading>
+      <Spacer />
+      <Button data-ui="subtle" onClick={emit refresh()}>"↻ Refresh"</Button>
+      <Button data-ui="primary" onClick={emit toggleCreate()}>
+        {creating ? "Cancel" : "+ New Issue"}
+      </Button>
+    </Row>
+  }
+}
+
+component ProjectBar {
+  property projects: Any
+  property activeProject: String
+  event select(id: String)
+
+  render {
+    <Row data-ui="projects">
+      <Button data-selected={activeProject == "all"} onClick={emit select("all")}>"All"</Button>
+      {when projects {
+        Ready(list) => <Row data-ui="project-list">
+          {for proj of list key proj.id {
+            <Button data-selected={activeProject == proj.id} onClick={emit select(proj.id)}>
+              "#{proj.icon} #{proj.name} (#{proj.openCount})"
+            </Button>
+          }}
+        </Row>
+      }}
+    </Row>
+  }
+}
+
+component FilterBar {
+  property statusFilter: String
+  property search: String
+  property urgentOnly: Bool
+  event status(value: String)
+  event search(value: String)
+  event urgent(value: Bool)
+
+  render {
+    <Column data-ui="filters">
+      <Row data-ui="search-row">
+        <Input value={search} placeholder="Search issues by key or title…"
+          onInput={v => emit search(v)} />
+        <Row data-ui="urgent-toggle">
+          <Toggle checked={urgentOnly} yuai:label="Urgent and High only"
+            onChange={v => emit urgent(v)} />
+          <Span>"Urgent/High"</Span>
+        </Row>
+      </Row>
+      <Row data-ui="status-tabs">
+        <Button data-selected={statusFilter == "all"} onClick={emit status("all")}>"All"</Button>
+        <Button data-selected={statusFilter == "Backlog"} onClick={emit status("Backlog")}>"Backlog"</Button>
+        <Button data-selected={statusFilter == "In Progress"} onClick={emit status("In Progress")}>"In Progress"</Button>
+        <Button data-selected={statusFilter == "Review"} onClick={emit status("Review")}>"Review"</Button>
+        <Button data-selected={statusFilter == "Done"} onClick={emit status("Done")}>"Done"</Button>
+      </Row>
+    </Column>
+  }
+}
+
+component NewIssueForm {
+  property defaultProject: String
+  event done()
+  signal title = ""
+  signal description = ""
+  signal priority = "High"
+  signal assignee = "Stephen"
+  signal tags = "feature"
+  signal create = Tracker.createIssue
+
+  render {
+    <Form data-ui="new-issue" onSubmit={if title.trim() != "" {
+      create(
+        projectId: defaultProject,
+        title: title.trim(),
+        description: description.trim(),
+        priority: priority,
+        assignee: assignee,
+        tags: tags.trim()
+      );
+      title = "";
+      description = "";
+      emit done()
+    }}>
+      <Heading>"Create Issue"</Heading>
+      <Input bind={title} yuai:label="Issue title" placeholder="Issue title…" />
+      <Textarea bind={description} yuai:label="Description" placeholder="Describe scope, acceptance criteria…" />
+      <Row data-ui="form-meta">
+        <Select bind={priority} yuai:label="Priority">
+          <Option value="Urgent">"Urgent"</Option>
+          <Option value="High">"High"</Option>
+          <Option value="Medium">"Medium"</Option>
+          <Option value="Low">"Low"</Option>
+        </Select>
+        <Select bind={assignee} yuai:label="Assignee">
+          <Option value="Stephen">"Stephen"</Option>
+          <Option value="Manil">"Manil"</Option>
+          <Option value="Charmaine">"Charmaine"</Option>
+          <Option value="Unassigned">"Unassigned"</Option>
+        </Select>
+        <Input bind={tags} yuai:label="Tags" placeholder="tags (comma-separated)" />
+      </Row>
+      <Row>
+        <Button type="submit" data-ui="primary" disabled={title.trim() == "" || create is Running}>
+          "Create Issue"
+        </Button>
+        <Button type="button" onClick={emit done()}>"Cancel"</Button>
+      </Row>
+    </Form>
+  }
+
+  test "creates a new issue with metadata" {
+    render(defaultProject: "core")
+    send input("Add keyboard shortcuts") <Input yuai:label="Issue title" />
+    send input("Support Cmd+K palette") <Textarea />
+    send change("Urgent") <Select yuai:label="Priority" />
+    send change("Charmaine") <Select yuai:label="Assignee" />
+    send submit() <Form />
+    expect Tracker.createIssue(
+      projectId: "core",
+      title: "Add keyboard shortcuts",
+      description: "Support Cmd+K palette",
+      priority: "Urgent",
+      assignee: "Charmaine",
+      tags: "feature"
+    )
+  }
+}
+
+component IssueList {
+  property issues: Any
+  property selectedId: String
+  event select(id: String)
+
+  render {
+    {when issues {
+      Pending => <Text>"Loading issues…"</Text>
+      Failed(e) => <Text>"Failed to load: #{e}"</Text>
+      Ready(list) => <Column data-ui="issue-list">
+        {if list.len == 0 {
+          <Text>"No issues match the current filters."</Text>
+        } else {
+          {for item of list key item.id {
+            <Row data-ui="issue-row"
+              data-selected={selectedId == item.id ? "true" : null}
+              onClick={emit select(item.id)}>
+              <Code>{item.key}</Code>
+              <Column data-ui="issue-main">
+                <Text>{item.title}</Text>
+                <Row data-ui="issue-meta">
+                  <Span>"#{item.priority}"</Span>
+                  <Span>"· #{item.status}"</Span>
+                  <Span>"· #{item.assignee}"</Span>
+                  <Span>"· 💬 #{item.commentCount}"</Span>
+                </Row>
+              </Column>
+            </Row>
+          }}
+        }}
+      </Column>
+    }}
+  }
+}
+
+component IssueDetailPanel {
+  property issues: Any
+  property selectedId: String
+
+  render {
+    {when issues {
+      Ready(list) => <Column>
+        {for item of list key item.id {
+          {if item.id == selectedId {
+            <IssueDetail issue={item} />
+          }}
+        }}
+      </Column>
+    }}
+  }
+}
+
+component IssueDetail {
+  property issue: Issue
+  signal newTag = ""
+  signal commentBody = ""
+  signal comments => Tracker.comments(issueId: issue.id)
+  signal update = Tracker.updateIssue
+  signal addTag = Tracker.addTag
+  signal removeTag = Tracker.removeTag
+  signal postComment = Tracker.addComment
+
+  render {
+    <Column data-ui="detail">
+      <Row data-ui="detail-top">
+        <Code>{issue.key}</Code>
+        <Spacer />
+        <Span>"#{issue.priority}"</Span>
+      </Row>
+      <Heading>{issue.title}</Heading>
+      <Text>{issue.description}</Text>
+      <Divider />
+      <Row data-ui="meta-controls">
+        <Select value={issue.status} yuai:label="Status"
+          onChange={v => update(id: issue.id, status: v, priority: issue.priority, assignee: issue.assignee)}>
+          <Option value="Backlog">"Backlog"</Option>
+          <Option value="In Progress">"In Progress"</Option>
+          <Option value="Review">"Review"</Option>
+          <Option value="Done">"Done"</Option>
+        </Select>
+        <Select value={issue.priority} yuai:label="Priority"
+          onChange={v => update(id: issue.id, status: issue.status, priority: v, assignee: issue.assignee)}>
+          <Option value="Urgent">"Urgent"</Option>
+          <Option value="High">"High"</Option>
+          <Option value="Medium">"Medium"</Option>
+          <Option value="Low">"Low"</Option>
+        </Select>
+        <Select value={issue.assignee} yuai:label="Assignee"
+          onChange={v => update(id: issue.id, status: issue.status, priority: issue.priority, assignee: v)}>
+          <Option value="Stephen">"Stephen"</Option>
+          <Option value="Manil">"Manil"</Option>
+          <Option value="Charmaine">"Charmaine"</Option>
+          <Option value="Unassigned">"Unassigned"</Option>
+        </Select>
+      </Row>
+      <Row data-ui="tags">
+        {for tag of issue.tags key tag {
+          <Button data-ui="tag" onClick={removeTag(id: issue.id, tag: tag)}>"##{tag} ×"</Button>
+        }}
+      </Row>
+      <Form data-ui="tag-form" onSubmit={if newTag.trim() != "" { addTag(id: issue.id, tag: newTag.trim()); newTag = "" }}>
+        <Row>
+          <Input bind={newTag} yuai:label="Add tag" placeholder="Add tag…" />
+          <Button type="submit" disabled={newTag.trim() == ""}>"Add tag"</Button>
+        </Row>
+      </Form>
+      <Divider />
+      <Text>"Comments"</Text>
+      {when comments {
+        Pending => <Text>"Loading comments…"</Text>
+        Ready(list) => <Column data-ui="comments">
+          {for c of list key c.id {
+            <Column data-ui="comment">
+              <Row>
+                <Span>{c.author}</Span>
+                <Spacer />
+                <Span>{c.createdAt}</Span>
+              </Row>
+              <Text>{c.body}</Text>
+            </Column>
+          }}
+        </Column>
+      }}
+      <Form data-ui="comment-form" onSubmit={if commentBody.trim() != "" {
+        postComment(issueId: issue.id, author: "Stephen", body: commentBody.trim());
+        commentBody = ""
+      }}>
+        <Textarea bind={commentBody} yuai:label="Write a comment" placeholder="Write a comment…" />
+        <Button type="submit" data-ui="primary" disabled={commentBody.trim() == "" || postComment is Running}>
+          "Comment"
+        </Button>
+      </Form>
+    </Column>
+  }
+
+  test "updates issue status and posts a comment" {
+    render(issue: {
+      id: "101", key: "YUA-101", projectId: "core",
+      title: "Lazy signals", description: "Details",
+      status: "Backlog", priority: "High", assignee: "Stephen",
+      tags: ["vm"], commentCount: 0
+    })
+    provide Tracker.comments(issueId: "101") []
+    send change("Done") <Select yuai:label="Status" />
+    expect Tracker.updateIssue(id: "101", status: "Done", priority: "High", assignee: "Stephen")
+    send input("Shipped!") <Textarea />
+    send submit() <Form data-ui="comment-form" />
+    expect Tracker.addComment(issueId: "101", author: "Stephen", body: "Shipped!")
+  }
+}
