@@ -19,7 +19,7 @@ assert.ok(ssr.html.includes("Linear · Yuai"), "SSR should render app title");
 assert.ok(ssr.html.includes("ENG-101"), "SSR should render seeded issue ENG-101");
 assert.ok(ssr.html.includes("Core Engine"), "SSR should render Core Engine project");
 assert.ok(ssr.html.includes("<hr"), "SSR should render Divider primitive as <hr>");
-assert.ok(ssr.html.includes("Maya"), "SSR should render assignee Maya");
+assert.ok(ssr.html.includes("Stephen"), "SSR should render assignee Stephen");
 assert.ok(ssr.html.includes("Benchmarked dirty-flag"), "SSR should render comments");
 
 // 2. Verify interactive session + handoff

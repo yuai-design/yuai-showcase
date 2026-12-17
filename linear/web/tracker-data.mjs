@@ -20,9 +20,9 @@ export function createTrackerSource() {
       title: "Support lazy derived signals in VM",
       description:
         "Defer recomputation of derived signals until read during render so unused computed values do zero work.",
-      status: "in_progress",
-      priority: "urgent",
-      assignee: "Maya",
+      status: "In Progress",
+      priority: "Urgent",
+      assignee: "Stephen",
       tags: ["vm", "perf"],
     },
     {
@@ -32,9 +32,9 @@ export function createTrackerSource() {
       title: "Add stream cache eviction on Unsubscribe",
       description:
         "Ensure stream values are purged from the VM cache when a component unmounts to prevent memory growth.",
-      status: "done",
-      priority: "high",
-      assignee: "Alex",
+      status: "Done",
+      priority: "High",
+      assignee: "Manil",
       tags: ["vm", "streaming"],
     },
     {
@@ -44,9 +44,9 @@ export function createTrackerSource() {
       title: "Harden URL & CSS custom property sanitization",
       description:
         "Block javascript:/vbscript:/data: URLs and CSS injection payloads in both core HTML renderer and target-web.",
-      status: "in_review",
-      priority: "high",
-      assignee: "Jordan",
+      status: "Review",
+      priority: "High",
+      assignee: "Charmaine",
       tags: ["security"],
     },
     {
@@ -56,9 +56,9 @@ export function createTrackerSource() {
       title: "Unify Divider primitive across Web, iOS, and Android",
       description:
         "Promote Divider to a first-class portable primitive so separators render natively as <hr>, SwiftUI Divider, and Compose HorizontalDivider.",
-      status: "in_progress",
-      priority: "medium",
-      assignee: "Sam",
+      status: "In Progress",
+      priority: "Medium",
+      assignee: "Charmaine",
       tags: ["primitives", "design-system"],
     },
     {
@@ -68,9 +68,9 @@ export function createTrackerSource() {
       title: "Native ios::NavigationStack and Picker controls",
       description:
         "Render NavigationStack, Picker for Select/Option, and Form submit forwarding in yuai-target-swiftui.",
-      status: "todo",
-      priority: "urgent",
-      assignee: "Maya",
+      status: "Backlog",
+      priority: "Urgent",
+      assignee: "Stephen",
       tags: ["ios", "swiftui"],
     },
     {
@@ -80,9 +80,9 @@ export function createTrackerSource() {
       title: "Material 3 TopAppBar and FilterChip bindings",
       description:
         "Wire material3::TopAppBar, FilterChip, Card, and FloatingActionButton in yuai-target-compose.",
-      status: "backlog",
-      priority: "medium",
-      assignee: "Alex",
+      status: "Backlog",
+      priority: "Medium",
+      assignee: "Manil",
       tags: ["android", "compose"],
     },
   ];
@@ -91,28 +91,28 @@ export function createTrackerSource() {
     {
       id: "201",
       issueId: "101",
-      author: "Maya",
+      author: "Stephen",
       body: "Benchmarked dirty-flag propagation — cuts redundant evals by ~60% on large lists.",
       createdAt: "2h ago",
     },
     {
       id: "202",
       issueId: "101",
-      author: "Alex",
+      author: "Manil",
       body: "Looks clean! Let's make sure transitive derived dependencies also mark dirty.",
       createdAt: "1h ago",
     },
     {
       id: "203",
       issueId: "104",
-      author: "Sam",
+      author: "Charmaine",
       body: "Added Divider to PORTABLE_PRIMITIVES, dom.mjs, SwiftUI, and Jetpack Compose.",
       createdAt: "35m ago",
     },
     {
       id: "204",
       issueId: "105",
-      author: "Jordan",
+      author: "Stephen",
       body: "Tested on iPhone Simulator — NavigationStack title bar looks native.",
       createdAt: "12m ago",
     },
