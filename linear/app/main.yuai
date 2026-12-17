@@ -46,35 +46,70 @@ component Main {
   )
 
   style shell {
-    padding: 16px;
-    gap: 14px;
-    background: #0d1117;
+    padding: 20px;
+    gap: 16px;
+    background: #0b0e14;
     color: #e6edf3;
     when target {
       Target.scheme == "light" => { background: #f8fafc; color: #0f172a; }
-      Target.width < 900 => { padding: 12px; gap: 10px; }
+      Target.width < 900 => { padding: 0px; gap: 0px; }
     }
+  }
+
+  style mobileBody {
+    padding: 16px;
+    gap: 14px;
+    width: 100%;
+  }
+
+  style split {
+    gap: 20px;
+    align-items: flex-start;
+    width: 100%;
   }
 
   style sidebar {
-    gap: 6px;
-    padding: 12px;
+    width: 230px;
+    gap: 10px;
+    padding: 16px;
     border-radius: 12px;
-    background: #161b22;
+    background: #12161f;
+    border: 1px solid #21262d;
     when target {
       Target.scheme == "light" => { background: #ffffff; border: 1px solid #e2e8f0; }
     }
   }
 
-  style card {
-    padding: 12px;
-    gap: 6px;
-    border-radius: 10px;
-    background: #161b22;
-    border: 1px solid #30363d;
+  style sectionLabel {
+    font-size: 11px;
+    font-weight: 600;
+    color: #7d8590;
+  }
+
+  style listPane {
+    gap: 14px;
+    width: 100%;
+  }
+
+  style detailPane {
+    padding: 22px;
+    gap: 14px;
+    border-radius: 12px;
+    background: #12161f;
+    border: 1px solid #21262d;
+    width: 100%;
     when target {
       Target.scheme == "light" => { background: #ffffff; border: 1px solid #e2e8f0; }
     }
+  }
+
+  style primaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #5e6ad2;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
   }
 
   render {
@@ -82,38 +117,43 @@ component Main {
     <Column::shell>
       {when target {
         Target.port == "ios" => <ios::NavigationStack title="Linear · Yuai">
-          <WorkspaceHeader
-            creating={creating}
-            onToggleCreate={creating = !creating}
-            onRefresh={issues.refresh()} />
-          <ProjectBar
-            projects={projects}
-            activeProject={activeProject}
-            onSelect={id => activeProject = id} />
-          <FilterBar
-            statusFilter={statusFilter}
-            search={search}
-            urgentOnly={urgentOnly}
-            onStatus={s => statusFilter = s}
-            onSearch={q => search = q}
-            onUrgent={u => urgentOnly = u} />
-          {if creating {
-            <NewIssueForm
-              defaultProject={activeProject == "all" ? "core" : activeProject}
-              onDone={creating = false} />
-          }}
-          <IssueList
-            issues={issues}
-            selectedId={selectedId}
-            onSelect={id => selectedId = id} />
-          <IssueDetailPanel issues={issues} selectedId={selectedId} />
+          <ScrollView>
+            <Column::mobileBody>
+              <WorkspaceHeader
+                creating={creating}
+                onToggleCreate={creating = !creating}
+                onRefresh={issues.refresh()} />
+              <ProjectBar
+                projects={projects}
+                activeProject={activeProject}
+                vertical={false}
+                onSelect={id => activeProject = id} />
+              <FilterBar
+                statusFilter={statusFilter}
+                search={search}
+                urgentOnly={urgentOnly}
+                onStatus={s => statusFilter = s}
+                onSearch={q => search = q}
+                onUrgent={u => urgentOnly = u} />
+              {if creating {
+                <NewIssueForm
+                  defaultProject={activeProject == "all" ? "core" : activeProject}
+                  onDone={creating = false} />
+              }}
+              <IssueList
+                issues={issues}
+                selectedId={selectedId}
+                onSelect={id => selectedId = id} />
+              <IssueDetailPanel issues={issues} selectedId={selectedId} />
+            </Column>
+          </ScrollView>
         </ios::NavigationStack>
         Target.port == "android" => <Column>
           {when target {
             Target.pack == "material3" => <material3::TopAppBar>
               <Slot name="title"><Heading>"Linear · Yuai"</Heading></Slot>
               <Slot name="actions">
-                <Button data-ui="primary" onClick={creating = !creating}>
+                <Button::primaryBtn onClick={creating = !creating}>
                   {creating ? "Close" : "+ New"}
                 </Button>
               </Slot>
@@ -124,30 +164,33 @@ component Main {
               onRefresh={issues.refresh()} />
           }}
           <ScrollView>
-            <ProjectBar
-              projects={projects}
-              activeProject={activeProject}
-              onSelect={id => activeProject = id} />
-            <FilterBar
-              statusFilter={statusFilter}
-              search={search}
-              urgentOnly={urgentOnly}
-              onStatus={s => statusFilter = s}
-              onSearch={q => search = q}
-              onUrgent={u => urgentOnly = u} />
-            {if creating {
-              <NewIssueForm
-                defaultProject={activeProject == "all" ? "core" : activeProject}
-                onDone={creating = false} />
-            }}
-            <IssueList
-              issues={issues}
-              selectedId={selectedId}
-              onSelect={id => selectedId = id} />
-            <IssueDetailPanel issues={issues} selectedId={selectedId} />
+            <Column::mobileBody>
+              <ProjectBar
+                projects={projects}
+                activeProject={activeProject}
+                vertical={false}
+                onSelect={id => activeProject = id} />
+              <FilterBar
+                statusFilter={statusFilter}
+                search={search}
+                urgentOnly={urgentOnly}
+                onStatus={s => statusFilter = s}
+                onSearch={q => search = q}
+                onUrgent={u => urgentOnly = u} />
+              {if creating {
+                <NewIssueForm
+                  defaultProject={activeProject == "all" ? "core" : activeProject}
+                  onDone={creating = false} />
+              }}
+              <IssueList
+                issues={issues}
+                selectedId={selectedId}
+                onSelect={id => selectedId = id} />
+              <IssueDetailPanel issues={issues} selectedId={selectedId} />
+            </Column>
           </ScrollView>
         </Column>
-        _ => <Column>
+        _ => <Column::listPane>
           <WorkspaceHeader
             creating={creating}
             onToggleCreate={creating = !creating}
@@ -158,15 +201,16 @@ component Main {
               onDone={creating = false} />
           }}
           {if isDesktop {
-            <Row data-ui="split">
+            <Row::split data-ui="split">
               <Column::sidebar data-ui="sidebar">
-                <Text>"PROJECTS"</Text>
+                <Text::sectionLabel>"PROJECTS"</Text>
                 <ProjectBar
                   projects={projects}
                   activeProject={activeProject}
+                  vertical={true}
                   onSelect={id => activeProject = id} />
               </Column>
-              <Column data-ui="list-pane">
+              <Column::listPane data-ui="list-pane">
                 <FilterBar
                   statusFilter={statusFilter}
                   search={search}
@@ -179,15 +223,16 @@ component Main {
                   selectedId={selectedId}
                   onSelect={id => selectedId = id} />
               </Column>
-              <Column::card data-ui="detail-pane">
+              <Column::detailPane data-ui="detail-pane">
                 <IssueDetailPanel issues={issues} selectedId={selectedId} />
               </Column>
             </Row>
           } else {
-            <Column>
+            <Column::mobileBody>
               <ProjectBar
                 projects={projects}
                 activeProject={activeProject}
+                vertical={false}
                 onSelect={id => activeProject = id} />
               <FilterBar
                 statusFilter={statusFilter}
@@ -235,12 +280,45 @@ component WorkspaceHeader {
   event toggleCreate()
   event refresh()
 
+  style bar {
+    gap: 10px;
+    align-items: center;
+    padding-bottom: 12px;
+    width: 100%;
+  }
+
+  style title {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  style secondaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #1c212b;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    font-size: 13px;
+    when target {
+      Target.scheme == "light" => { background: #ffffff; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style primaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #5e6ad2;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
   render {
-    <Row data-ui="header">
-      <Heading>"Linear · Yuai"</Heading>
+    <Row::bar data-ui="header">
+      <Heading::title>"Linear · Yuai"</Heading>
       <Spacer />
-      <Button data-ui="subtle" onClick={emit refresh()}>"↻ Refresh"</Button>
-      <Button data-ui="primary" onClick={emit toggleCreate()}>
+      <Button::secondaryBtn onClick={emit refresh()}>"↻ Refresh"</Button>
+      <Button::primaryBtn onClick={emit toggleCreate()}>
         {creating ? "Cancel" : "+ New Issue"}
       </Button>
     </Row>
@@ -250,21 +328,94 @@ component WorkspaceHeader {
 component ProjectBar {
   property projects: Any
   property activeProject: String
+  property vertical: Bool = false
   event select(id: String)
 
+  style vList {
+    gap: 6px;
+    width: 100%;
+  }
+
+  style hList {
+    gap: 8px;
+    align-items: center;
+  }
+
+  style tab {
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: transparent;
+    border: 1px solid #21262d;
+    color: #c9d1d9;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style tabActive {
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    background: #1e2433;
+    border: 1px solid #5e6ad2;
+    color: #ffffff;
+    when target {
+      Target.scheme == "light" => { background: #5e6ad2; border: 1px solid #5e6ad2; color: #ffffff; }
+    }
+  }
+
   render {
-    <Row data-ui="projects">
-      <Button data-selected={activeProject == "all"} onClick={emit select("all")}>"All"</Button>
-      {when projects {
-        Ready(list) => <Row data-ui="project-list">
-          {for proj of list key proj.id {
-            <Button data-selected={activeProject == proj.id} onClick={emit select(proj.id)}>
-              "#{proj.icon} #{proj.name} (#{proj.openCount})"
-            </Button>
+    {if vertical {
+      <Column::vList>
+        {if activeProject == "all" {
+          <Button::tabActive onClick={emit select("all")}>"All"</Button>
+        } else {
+          <Button::tab onClick={emit select("all")}>"All"</Button>
+        }}
+        {when projects {
+          Ready(list) => <Column::vList>
+            {for proj of list key proj.id {
+              {if activeProject == proj.id {
+                <Button::tabActive onClick={emit select(proj.id)}>
+                  "#{proj.icon} #{proj.name} (#{proj.openCount})"
+                </Button>
+              } else {
+                <Button::tab onClick={emit select(proj.id)}>
+                  "#{proj.icon} #{proj.name} (#{proj.openCount})"
+                </Button>
+              }}
+            }}
+          </Column>
+        }}
+      </Column>
+    } else {
+      <ScrollView axis="horizontal">
+        <Row::hList>
+          {if activeProject == "all" {
+            <Button::tabActive onClick={emit select("all")}>"All"</Button>
+          } else {
+            <Button::tab onClick={emit select("all")}>"All"</Button>
+          }}
+          {when projects {
+            Ready(list) => <Row::hList>
+              {for proj of list key proj.id {
+                {if activeProject == proj.id {
+                  <Button::tabActive onClick={emit select(proj.id)}>
+                    "#{proj.icon} #{proj.name} (#{proj.openCount})"
+                  </Button>
+                } else {
+                  <Button::tab onClick={emit select(proj.id)}>
+                    "#{proj.icon} #{proj.name} (#{proj.openCount})"
+                  </Button>
+                }}
+              }}
+            </Row>
           }}
         </Row>
-      }}
-    </Row>
+      </ScrollView>
+    }}
   }
 }
 
@@ -276,24 +427,117 @@ component FilterBar {
   event search(value: String)
   event urgent(value: Bool)
 
+  style box {
+    padding: 12px;
+    gap: 10px;
+    border-radius: 12px;
+    background: #12161f;
+    border: 1px solid #21262d;
+    width: 100%;
+    when target {
+      Target.scheme == "light" => { background: #ffffff; border: 1px solid #e2e8f0; }
+    }
+  }
+
+  style searchRow {
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+  }
+
+  style input {
+    padding: 8px;
+    border-radius: 8px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    font-size: 13px;
+    width: 100%;
+    when target {
+      Target.scheme == "light" => { background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style toggleRow {
+    gap: 8px;
+    align-items: center;
+  }
+
+  style toggleLabel {
+    font-size: 13px;
+    color: #9ea7b3;
+    when target {
+      Target.scheme == "light" => { color: #475569; }
+    }
+  }
+
+  style statusRow {
+    gap: 6px;
+    align-items: center;
+  }
+
+  style chip {
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    background: #1c212b;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style chipActive {
+    padding: 6px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 600;
+    background: #5e6ad2;
+    border: 1px solid #6f7bf7;
+    color: #ffffff;
+  }
+
   render {
-    <Column data-ui="filters">
-      <Row data-ui="search-row">
-        <Input value={search} placeholder="Search issues by key or title…"
+    <Column::box data-ui="filters">
+      <Row::searchRow>
+        <Input::input value={search} placeholder="Search issues by key or title…"
           onInput={v => emit search(v)} />
-        <Row data-ui="urgent-toggle">
+        <Row::toggleRow>
           <Toggle checked={urgentOnly} yuai:label="Urgent and High only"
             onChange={v => emit urgent(v)} />
-          <Span>"Urgent/High"</Span>
+          <Span::toggleLabel>"Urgent/High"</Span>
         </Row>
       </Row>
-      <Row data-ui="status-tabs">
-        <Button data-selected={statusFilter == "all"} onClick={emit status("all")}>"All"</Button>
-        <Button data-selected={statusFilter == "Backlog"} onClick={emit status("Backlog")}>"Backlog"</Button>
-        <Button data-selected={statusFilter == "In Progress"} onClick={emit status("In Progress")}>"In Progress"</Button>
-        <Button data-selected={statusFilter == "Review"} onClick={emit status("Review")}>"Review"</Button>
-        <Button data-selected={statusFilter == "Done"} onClick={emit status("Done")}>"Done"</Button>
-      </Row>
+      <ScrollView axis="horizontal">
+        <Row::statusRow>
+          {if statusFilter == "all" {
+            <Button::chipActive onClick={emit status("all")}>"All"</Button>
+          } else {
+            <Button::chip onClick={emit status("all")}>"All"</Button>
+          }}
+          {if statusFilter == "Backlog" {
+            <Button::chipActive onClick={emit status("Backlog")}>"Backlog"</Button>
+          } else {
+            <Button::chip onClick={emit status("Backlog")}>"Backlog"</Button>
+          }}
+          {if statusFilter == "In Progress" {
+            <Button::chipActive onClick={emit status("In Progress")}>"In Progress"</Button>
+          } else {
+            <Button::chip onClick={emit status("In Progress")}>"In Progress"</Button>
+          }}
+          {if statusFilter == "Review" {
+            <Button::chipActive onClick={emit status("Review")}>"Review"</Button>
+          } else {
+            <Button::chip onClick={emit status("Review")}>"Review"</Button>
+          }}
+          {if statusFilter == "Done" {
+            <Button::chipActive onClick={emit status("Done")}>"Done"</Button>
+          } else {
+            <Button::chip onClick={emit status("Done")}>"Done"</Button>
+          }}
+        </Row>
+      </ScrollView>
     </Column>
   }
 }
@@ -308,8 +552,59 @@ component NewIssueForm {
   signal tags = "feature"
   signal create = Tracker.createIssue
 
+  style formCard {
+    padding: 16px;
+    gap: 12px;
+    border-radius: 12px;
+    background: #12161f;
+    border: 1px solid #30363d;
+    width: 100%;
+    when target {
+      Target.scheme == "light" => { background: #ffffff; border: 1px solid #cbd5e1; }
+    }
+  }
+
+  style field {
+    padding: 8px;
+    border-radius: 8px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    font-size: 13px;
+    width: 100%;
+    when target {
+      Target.scheme == "light" => { background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style row {
+    gap: 10px;
+    align-items: center;
+  }
+
+  style primaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #5e6ad2;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  style secondaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #1c212b;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    font-size: 13px;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
   render {
-    <Form data-ui="new-issue" onSubmit={if title.trim() != "" {
+    <Form::formCard data-ui="new-issue" onSubmit={if title.trim() != "" {
       create(
         projectId: defaultProject,
         title: title.trim(),
@@ -323,9 +618,9 @@ component NewIssueForm {
       emit done()
     }}>
       <Heading>"Create Issue"</Heading>
-      <Input bind={title} yuai:label="Issue title" placeholder="Issue title…" />
-      <Textarea bind={description} yuai:label="Description" placeholder="Describe scope, acceptance criteria…" />
-      <Row data-ui="form-meta">
+      <Input::field bind={title} yuai:label="Issue title" placeholder="Issue title…" />
+      <Textarea::field bind={description} yuai:label="Description" placeholder="Describe scope, acceptance criteria…" />
+      <Row::row>
         <Select bind={priority} yuai:label="Priority">
           <Option value="Urgent">"Urgent"</Option>
           <Option value="High">"High"</Option>
@@ -338,13 +633,13 @@ component NewIssueForm {
           <Option value="Charmaine">"Charmaine"</Option>
           <Option value="Unassigned">"Unassigned"</Option>
         </Select>
-        <Input bind={tags} yuai:label="Tags" placeholder="tags (comma-separated)" />
+        <Input::field bind={tags} yuai:label="Tags" placeholder="tags (comma-separated)" />
       </Row>
-      <Row>
-        <Button type="submit" data-ui="primary" disabled={title.trim() == "" || create is Running}>
+      <Row::row>
+        <Button::primaryBtn type="submit" disabled={title.trim() == "" || create is Running}>
           "Create Issue"
         </Button>
-        <Button type="button" onClick={emit done()}>"Cancel"</Button>
+        <Button::secondaryBtn type="button" onClick={emit done()}>"Cancel"</Button>
       </Row>
     </Form>
   }
@@ -372,29 +667,108 @@ component IssueList {
   property selectedId: String
   event select(id: String)
 
+  style list {
+    gap: 10px;
+    width: 100%;
+  }
+
+  style row {
+    padding: 14px;
+    gap: 12px;
+    align-items: flex-start;
+    border-radius: 10px;
+    width: 100%;
+    background: #12161f;
+    border: 1px solid #21262d;
+    when target {
+      Target.scheme == "light" => { background: #ffffff; border: 1px solid #e2e8f0; }
+    }
+  }
+
+  style rowSelected {
+    padding: 14px;
+    gap: 12px;
+    align-items: flex-start;
+    border-radius: 10px;
+    width: 100%;
+    background: #191f30;
+    border: 1px solid #5e6ad2;
+    when target {
+      Target.scheme == "light" => { background: #eef2ff; border: 1px solid #5e6ad2; }
+    }
+  }
+
+  style keyBadge {
+    font-size: 12px;
+    color: #8b949e;
+    padding: 4px;
+    border-radius: 5px;
+    background: #1c212b;
+    border: 1px solid #2b3240;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; }
+    }
+  }
+
+  style mainCol {
+    gap: 6px;
+    width: 100%;
+  }
+
+  style issueTitle {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  style metaRow {
+    gap: 6px;
+    align-items: center;
+  }
+
+  style metaText {
+    font-size: 12px;
+    color: #8b949e;
+    when target {
+      Target.scheme == "light" => { color: #64748b; }
+    }
+  }
+
   render {
     {when issues {
       Pending => <Text>"Loading issues…"</Text>
       Failed(e) => <Text>"Failed to load: #{e}"</Text>
-      Ready(list) => <Column data-ui="issue-list">
+      Ready(list) => <Column::list>
         {if list.len == 0 {
           <Text>"No issues match the current filters."</Text>
         } else {
           {for item of list key item.id {
-            <Row data-ui="issue-row"
-              data-selected={selectedId == item.id ? "true" : null}
-              onClick={emit select(item.id)}>
-              <Code>{item.key}</Code>
-              <Column data-ui="issue-main">
-                <Text>{item.title}</Text>
-                <Row data-ui="issue-meta">
-                  <Span>"#{item.priority}"</Span>
-                  <Span>"· #{item.status}"</Span>
-                  <Span>"· #{item.assignee}"</Span>
-                  <Span>"· 💬 #{item.commentCount}"</Span>
-                </Row>
-              </Column>
-            </Row>
+            {if selectedId == item.id {
+              <Row::rowSelected onClick={emit select(item.id)}>
+                <Code::keyBadge>{item.key}</Code>
+                <Column::mainCol>
+                  <Text::issueTitle>{item.title}</Text>
+                  <Row::metaRow>
+                    <Span::metaText>"#{item.priority}"</Span>
+                    <Span::metaText>"· #{item.status}"</Span>
+                    <Span::metaText>"· #{item.assignee}"</Span>
+                    <Span::metaText>"· 💬 #{item.commentCount}"</Span>
+                  </Row>
+                </Column>
+              </Row>
+            } else {
+              <Row::row onClick={emit select(item.id)}>
+                <Code::keyBadge>{item.key}</Code>
+                <Column::mainCol>
+                  <Text::issueTitle>{item.title}</Text>
+                  <Row::metaRow>
+                    <Span::metaText>"#{item.priority}"</Span>
+                    <Span::metaText>"· #{item.status}"</Span>
+                    <Span::metaText>"· #{item.assignee}"</Span>
+                    <Span::metaText>"· 💬 #{item.commentCount}"</Span>
+                  </Row>
+                </Column>
+              </Row>
+            }}
           }}
         }}
       </Column>
@@ -406,9 +780,13 @@ component IssueDetailPanel {
   property issues: Any
   property selectedId: String
 
+  style wrapper {
+    width: 100%;
+  }
+
   render {
     {when issues {
-      Ready(list) => <Column>
+      Ready(list) => <Column::wrapper>
         {for item of list key item.id {
           {if item.id == selectedId {
             <IssueDetail issue={item} />
@@ -429,17 +807,149 @@ component IssueDetail {
   signal removeTag = Tracker.removeTag
   signal postComment = Tracker.addComment
 
+  style detail {
+    gap: 14px;
+    width: 100%;
+  }
+
+  style topRow {
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+  }
+
+  style keyBadge {
+    font-size: 12px;
+    color: #8b949e;
+    padding: 4px;
+    border-radius: 5px;
+    background: #1c212b;
+    border: 1px solid #2b3240;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #e2e8f0; color: #475569; }
+    }
+  }
+
+  style priorityBadge {
+    font-size: 12px;
+    font-weight: 600;
+    color: #ff7b72;
+    padding: 4px;
+    border-radius: 6px;
+    border: 1px solid #ff7b72;
+    when target {
+      Target.scheme == "light" => { color: #dc2626; border: 1px solid #fca5a5; }
+    }
+  }
+
+  style heading {
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  style desc {
+    font-size: 14px;
+    color: #9ea7b3;
+    when target {
+      Target.scheme == "light" => { color: #475569; }
+    }
+  }
+
+  style row {
+    gap: 10px;
+    align-items: center;
+    width: 100%;
+  }
+
+  style tagBtn {
+    padding: 6px;
+    border-radius: 6px;
+    font-size: 12px;
+    background: #1c212b;
+    border: 1px solid #30363d;
+    color: #c9d1d9;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #cbd5e1; color: #334155; }
+    }
+  }
+
+  style field {
+    padding: 8px;
+    border-radius: 8px;
+    background: #0d1117;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    font-size: 13px;
+    width: 100%;
+    when target {
+      Target.scheme == "light" => { background: #f8fafc; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style primaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #5e6ad2;
+    color: #ffffff;
+    font-weight: 600;
+    font-size: 13px;
+  }
+
+  style secondaryBtn {
+    padding: 8px;
+    border-radius: 8px;
+    background: #1c212b;
+    border: 1px solid #30363d;
+    color: #e6edf3;
+    font-size: 13px;
+    when target {
+      Target.scheme == "light" => { background: #f1f5f9; border: 1px solid #cbd5e1; color: #0f172a; }
+    }
+  }
+
+  style commentsList {
+    gap: 10px;
+    width: 100%;
+  }
+
+  style commentCard {
+    padding: 12px;
+    gap: 6px;
+    border-radius: 8px;
+    background: #0d1117;
+    border: 1px solid #21262d;
+    width: 100%;
+    when target {
+      Target.scheme == "light" => { background: #f8fafc; border: 1px solid #e2e8f0; }
+    }
+  }
+
+  style commentAuthor {
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  style commentTime {
+    font-size: 12px;
+    color: #8b949e;
+  }
+
+  style formCol {
+    gap: 10px;
+    width: 100%;
+  }
+
   render {
-    <Column data-ui="detail">
-      <Row data-ui="detail-top">
-        <Code>{issue.key}</Code>
+    <Column::detail>
+      <Row::topRow>
+        <Code::keyBadge>{issue.key}</Code>
         <Spacer />
-        <Span>"#{issue.priority}"</Span>
+        <Span::priorityBadge>"#{issue.priority}"</Span>
       </Row>
-      <Heading>{issue.title}</Heading>
-      <Text>{issue.description}</Text>
+      <Heading::heading>{issue.title}</Heading>
+      <Text::desc>{issue.description}</Text>
       <Divider />
-      <Row data-ui="meta-controls">
+      <Row::row>
         <Select value={issue.status} yuai:label="Status"
           onChange={v => update(id: issue.id, status: v, priority: issue.priority, assignee: issue.assignee)}>
           <Option value="Backlog">"Backlog"</Option>
@@ -462,40 +972,40 @@ component IssueDetail {
           <Option value="Unassigned">"Unassigned"</Option>
         </Select>
       </Row>
-      <Row data-ui="tags">
+      <Row::row>
         {for tag of issue.tags key tag {
-          <Button data-ui="tag" onClick={removeTag(id: issue.id, tag: tag)}>"##{tag} ×"</Button>
+          <Button::tagBtn onClick={removeTag(id: issue.id, tag: tag)}>"##{tag} ×"</Button>
         }}
       </Row>
-      <Form data-ui="tag-form" onSubmit={if newTag.trim() != "" { addTag(id: issue.id, tag: newTag.trim()); newTag = "" }}>
-        <Row>
-          <Input bind={newTag} yuai:label="Add tag" placeholder="Add tag…" />
-          <Button type="submit" disabled={newTag.trim() == ""}>"Add tag"</Button>
+      <Form::formCol data-ui="tag-form" onSubmit={if newTag.trim() != "" { addTag(id: issue.id, tag: newTag.trim()); newTag = "" }}>
+        <Row::row>
+          <Input::field bind={newTag} yuai:label="Add tag" placeholder="Add tag…" />
+          <Button::secondaryBtn type="submit" disabled={newTag.trim() == ""}>"Add tag"</Button>
         </Row>
       </Form>
       <Divider />
-      <Text>"Comments"</Text>
+      <Text::commentAuthor>"Comments"</Text>
       {when comments {
         Pending => <Text>"Loading comments…"</Text>
-        Ready(list) => <Column data-ui="comments">
+        Ready(list) => <Column::commentsList>
           {for c of list key c.id {
-            <Column data-ui="comment">
-              <Row>
-                <Span>{c.author}</Span>
+            <Column::commentCard>
+              <Row::topRow>
+                <Span::commentAuthor>{c.author}</Span>
                 <Spacer />
-                <Span>{c.createdAt}</Span>
+                <Span::commentTime>{c.createdAt}</Span>
               </Row>
               <Text>{c.body}</Text>
             </Column>
           }}
         </Column>
       }}
-      <Form data-ui="comment-form" onSubmit={if commentBody.trim() != "" {
+      <Form::formCol data-ui="comment-form" onSubmit={if commentBody.trim() != "" {
         postComment(issueId: issue.id, author: "Stephen", body: commentBody.trim());
         commentBody = ""
       }}>
-        <Textarea bind={commentBody} yuai:label="Write a comment" placeholder="Write a comment…" />
-        <Button type="submit" data-ui="primary" disabled={commentBody.trim() == "" || postComment is Running}>
+        <Textarea::field bind={commentBody} yuai:label="Write a comment" placeholder="Write a comment…" />
+        <Button::primaryBtn type="submit" disabled={commentBody.trim() == "" || postComment is Running}>
           "Comment"
         </Button>
       </Form>
