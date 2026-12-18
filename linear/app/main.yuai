@@ -1,3 +1,9 @@
+use std.{
+  Column, Row, Heading, Text, Span, Code,
+  Button, Input, Textarea, Select, Option, Toggle, Form,
+  ScrollView, Divider, Spacer
+}
+
 type Project {
   id: ID, name: String, key: String, icon: String, openCount: Int
 }
@@ -116,7 +122,7 @@ component Main {
     let isDesktop = Target.width >= 900
     <Column::shell>
       {when target {
-        Target.port == "ios" => <ios::NavigationStack title="Linear · Yuai">
+        Target.port == "ios" => <ios.NavigationStack title="Linear · Yuai">
           <ScrollView>
             <Column::mobileBody>
               <WorkspaceHeader
@@ -147,17 +153,17 @@ component Main {
               <IssueDetailPanel issues={issues} selectedId={selectedId} />
             </Column>
           </ScrollView>
-        </ios::NavigationStack>
+        </ios.NavigationStack>
         Target.port == "android" => <Column>
           {when target {
-            Target.pack == "material3" => <material3::TopAppBar>
+            Target.pack == "material3" => <material3.TopAppBar>
               <Slot name="title"><Heading>"Linear · Yuai"</Heading></Slot>
               <Slot name="actions">
                 <Button::primaryBtn onClick={creating = !creating}>
                   {creating ? "Close" : "+ New"}
                 </Button>
               </Slot>
-            </material3::TopAppBar>
+            </material3.TopAppBar>
             _ => <WorkspaceHeader
               creating={creating}
               onToggleCreate={creating = !creating}
@@ -201,8 +207,8 @@ component Main {
               onDone={creating = false} />
           }}
           {if isDesktop {
-            <Row::split data-ui="split">
-              <Column::sidebar data-ui="sidebar">
+            <Row::split>
+              <Column::sidebar>
                 <Text::sectionLabel>"PROJECTS"</Text>
                 <ProjectBar
                   projects={projects}
@@ -210,7 +216,7 @@ component Main {
                   vertical={true}
                   onSelect={id => activeProject = id} />
               </Column>
-              <Column::listPane data-ui="list-pane">
+              <Column::listPane>
                 <FilterBar
                   statusFilter={statusFilter}
                   search={search}
@@ -223,7 +229,7 @@ component Main {
                   selectedId={selectedId}
                   onSelect={id => selectedId = id} />
               </Column>
-              <Column::detailPane data-ui="detail-pane">
+              <Column::detailPane>
                 <IssueDetailPanel issues={issues} selectedId={selectedId} />
               </Column>
             </Row>
@@ -314,7 +320,7 @@ component WorkspaceHeader {
   }
 
   render {
-    <Row::bar data-ui="header">
+    <Row::bar>
       <Heading::title>"Linear · Yuai"</Heading>
       <Spacer />
       <Button::secondaryBtn onClick={emit refresh()}>"↻ Refresh"</Button>
@@ -391,7 +397,7 @@ component ProjectBar {
         }}
       </Column>
     } else {
-      <ScrollView axis="horizontal">
+      <ScrollView axes="horizontal">
         <Row::hList>
           {if activeProject == "all" {
             <Button::tabActive onClick={emit select("all")}>"All"</Button>
@@ -499,7 +505,7 @@ component FilterBar {
   }
 
   render {
-    <Column::box data-ui="filters">
+    <Column::box>
       <Row::searchRow>
         <Input::input value={search} placeholder="Search issues by key or title…"
           onInput={v => emit search(v)} />
@@ -509,7 +515,7 @@ component FilterBar {
           <Span::toggleLabel>"Urgent/High"</Span>
         </Row>
       </Row>
-      <ScrollView axis="horizontal">
+      <ScrollView axes="horizontal">
         <Row::statusRow>
           {if statusFilter == "all" {
             <Button::chipActive onClick={emit status("all")}>"All"</Button>
